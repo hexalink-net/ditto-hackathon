@@ -158,3 +158,9 @@ export async function getFileUrl(fileName: string, bucketname: string) {
 
   return data;
 }
+
+export async function updateTranscript(id: string, transcript: string) {
+  const supabase = await createClient();
+  const { data, error } = await supabase.from('candidates').update({ transcript: transcript }).eq('id', id);
+  return { data, error };
+}

@@ -18,10 +18,11 @@ interface CandidateData {
 interface ConductInterviewModalProps {
   isOpen: boolean;
   interviewId: string;
+  interviewTitle: string;
   onClose: () => void;
 }
 
-export default function ConductInterviewModal({ isOpen, interviewId, onClose }: ConductInterviewModalProps) {
+export default function ConductInterviewModal({ isOpen, interviewId, interviewTitle, onClose }: ConductInterviewModalProps) {
   const [candidates, setCandidates] = useState<CandidateData[]>([]);
   const [selectedCandidate, setSelectedCandidate] = useState<string | null>(null);
   const [showDropdown, setShowDropdown] = useState(false);
@@ -29,6 +30,7 @@ export default function ConductInterviewModal({ isOpen, interviewId, onClose }: 
   const [uploadedFile, setUploadedFile] = useState<File | null>(null);
   const [loading, setLoading] = useState(true);
   const [uploading, setUploading] = useState(false);
+  const [aiLoading, setAiLoading] = useState(false);
 
   useEffect(() => {
     if (isOpen) {
@@ -63,11 +65,25 @@ export default function ConductInterviewModal({ isOpen, interviewId, onClose }: 
     setUploadedFile(null);
   };
 
-  const handleMethodSelect = (method: string) => {
+  const handleMethodSelect = async (method: string, candidateName: string) => {
     setSelectedMethod(method);
     if (method === "ai") {
-      // AI Assistant functionality to be implemented later
-      setShowDropdown(false);
+      if (!selectedCandidate) return;
+      
+      setAiLoading(true);
+      try {
+        // Open AI interview page in new tab
+        const aiInterviewUrl = `/interviews/${interviewId}/aiinterview?candidateId=${selectedCandidate}&interviewTitle=${interviewTitle}&candidateName=${candidateName}`;
+        window.open(aiInterviewUrl, '_blank');
+
+        // Close the modal
+        handleClose();
+      } catch (error) {
+        console.error('Error starting AI interview:', error);
+        alert('Failed to start AI interview. Please try again.');
+      } finally {
+        setAiLoading(false);
+      }
     }
   };
 
@@ -211,9 +227,15 @@ export default function ConductInterviewModal({ isOpen, interviewId, onClose }: 
                         <div className="space-y-3">
                           {/* AI Assistant Option */}
                           <button
-                            onClick={() => handleMethodSelect("ai")}
-                            disabled
-                            className="w-full text-left p-3 rounded border border-gray-300 dark:border-gray-600 bg-gray-100 dark:bg-gray-600 cursor-not-allowed opacity-50"
+                            onClick={() => handleMethodSelect("ai", candidate.fullName)}
+                            disabled={aiLoading}
+                            className={`w-full text-left p-3 rounded border-2 transition-all ${
+                              aiLoading
+                                ? "border-gray-300 dark:border-gray-600 bg-gray-100 dark:bg-gray-600 cursor-not-allowed opacity-50"
+                                : selectedMethod === "ai"
+                                ? "border-purple-500 bg-purple-50 dark:bg-purple-900/20"
+                                : "border-gray-300 dark:border-gray-600 hover:border-gray-400 dark:hover:border-gray-500"
+                            }`}
                           >
                             <div className="flex items-center justify-between">
                               <div>
@@ -221,18 +243,22 @@ export default function ConductInterviewModal({ isOpen, interviewId, onClose }: 
                                   Use AI Assistant
                                 </p>
                                 <p className="text-sm text-gray-600 dark:text-gray-400">
-                                  Conduct interview with AI (Coming soon)
+                                  {aiLoading ? "Starting AI interview..." : "Conduct interview with AI"}
                                 </p>
                               </div>
-                              <svg className="w-5 h-5 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
-                                <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clipRule="evenodd" />
-                              </svg>
+                              {aiLoading ? (
+                                <div className="w-5 h-5 border-2 border-purple-500 border-t-transparent rounded-full animate-spin"></div>
+                              ) : (
+                                <svg className="w-5 h-5 text-purple-600 dark:text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                                </svg>
+                              )}
                             </div>
                           </button>
 
                           {/* Upload Video Option */}
                           <button
-                            onClick={() => handleMethodSelect("upload")}
+                            onClick={() => handleMethodSelect("upload", candidate.fullName)}
                             className={`w-full text-left p-3 rounded border-2 transition-all ${
                               selectedMethod === "upload"
                                 ? "border-purple-500 bg-purple-50 dark:bg-purple-900/20"

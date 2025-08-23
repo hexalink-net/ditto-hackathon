@@ -169,6 +169,7 @@ export default function InterviewDetail({ params }: { params: Promise<{ id: stri
       <ConductInterviewModal
         isOpen={isConductInterviewModalOpen}
         interviewId={resolvedParams.id}
+        interviewTitle={interview.title}
         onClose={() => setIsConductInterviewModalOpen(false)}
       />
     </div>
