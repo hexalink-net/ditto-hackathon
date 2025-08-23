@@ -64,3 +64,43 @@ export async function createNewInterview(interview: Interview) {
 
   return { data, error, questions, questionsError };
 }
+
+export async function getInterviews() {
+  const supabase = await createClient();
+  const { data, error } = await supabase.from('interviews').select('id, title, description');
+  return { data, error };
+}
+
+export async function getInterviewDetails(id: string) {
+  const supabase = await createClient();
+  const { data, error } = await supabase.from('interviews').select('id, title, description, scoring_rules').eq('id', id).single();
+
+  if (error) {
+    console.error(error);
+    return { data: null, error, questions: null, questionsError: null };
+  }
+
+  const { data: questions, error: questionsError } = await supabase.from('questions').select('id, text, expected_answer, weight').eq('interview_id', id);
+  
+  // Transform the data to match our frontend interfaces
+  const transformedInterview = data ? {
+    id: data.id,
+    title: data.title,
+    description: data.description,
+    scoringRules: data.scoring_rules
+  } : null;
+
+  const transformedQuestions = questions ? questions.map(q => ({
+    id: q.id,
+    question: q.text,
+    expectedAnswer: q.expected_answer,
+    weight: q.weight
+  })) : null;
+
+  return { 
+    data: transformedInterview, 
+    error, 
+    questions: transformedQuestions, 
+    questionsError 
+  }; 
+}

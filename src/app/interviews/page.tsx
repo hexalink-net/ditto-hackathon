@@ -1,6 +1,13 @@
 import Link from "next/link";
+import { getInterviews } from "@/lib/supabase/server";
 
-export default function Interviews() {
+export default async function Interviews() {
+  const { data: interviews, error } = await getInterviews();
+
+  if (error) {
+    console.error("Error fetching interviews:", error);
+  }
+
   return (
     <div className="font-sans min-h-screen">
       {/* Fixed Navigation Bar */}
@@ -31,11 +38,32 @@ export default function Interviews() {
         </div>
 
         <div className="w-full">
-          <div className="flex items-center justify-center min-h-[200px] border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-lg">
-            <p className="font-mono text-gray-500 dark:text-gray-400 text-center">
-              There&apos;s no interview yet, let&apos;s create one
-            </p>
-          </div>
+          {interviews && interviews.length > 0 ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {interviews.map((interview) => (
+                <Link href={`/interviews/${interview.id}`} key={interview.id}>
+                  <div
+                    className="bg-white dark:bg-gray-800 border-2 border-purple-500 rounded-lg p-6 shadow-sm hover:shadow-md transition-shadow cursor-pointer"
+                  >
+                    <h3 className="text-xl font-semibold text-gray-900 dark:text-gray-100 mb-3">
+                      {interview.title}
+                    </h3>
+                    <p className="text-gray-600 dark:text-gray-300 text-sm leading-relaxed">
+                      {interview.description && interview.description.length > 120 
+                        ? `${interview.description.substring(0, 120)}...` 
+                        : interview.description || "No description available"}
+                    </p>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          ) : (
+            <div className="flex items-center justify-center min-h-[200px] border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-lg">
+              <p className="font-mono text-gray-500 dark:text-gray-400 text-center">
+                There&apos;s no interview yet, let&apos;s create one
+              </p>
+            </div>
+          )}
         </div>
       </main>
     </div>
