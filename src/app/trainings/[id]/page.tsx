@@ -5,9 +5,8 @@ import { useState, useEffect, use } from "react";
 import { Button } from "@/components/ui/button";
 import { getTrainingDetails } from "@/lib/supabase/server";
 import OverviewTab from "@/components/training-tabs/OverviewTab";
-import CandidatesTab from "@/components/training-tabs/CandidatesTab";
+import EmployeesTab from "@/components/training-tabs/EmployeesTab";
 import RankingTab from "@/components/training-tabs/RankingTab";
-import AddCandidateModal from "@/components/AddCandidateModal";
 import ConductInterviewModal from "@/components/ConductInterviewModal";
 import { Task } from "@/types/training";
 
@@ -74,7 +73,7 @@ export default function TrainingDetail({ params }: { params: Promise<{ id: strin
 
   const tabs = [
     { id: "overview", label: "Overview" },
-    { id: "candidates", label: "Candidates" },
+    { id: "candidates", label: "Employees" },
     { id: "ranking", label: "Ranking" },
   ];
 
@@ -112,13 +111,6 @@ export default function TrainingDetail({ params }: { params: Promise<{ id: strin
               >
                 Conduct Training
               </Button>
-              <Button 
-                variant="outline" 
-                size="lg"
-                onClick={() => setIsAddCandidateModalOpen(true)}
-              >
-                Add Candidate
-              </Button>
             </div>
           </div>
 
@@ -146,24 +138,11 @@ export default function TrainingDetail({ params }: { params: Promise<{ id: strin
             {activeTab === "overview" && (
               <OverviewTab training={training} tasks={tasks} />
             )}
-            {activeTab === "candidates" && <CandidatesTab trainingId={resolvedParams.id} refreshTrigger={refreshCandidates} />}
+            {activeTab === "candidates" && <EmployeesTab trainingId={resolvedParams.id} refreshTrigger={refreshCandidates} />}
             {activeTab === "ranking" && <RankingTab trainingId={resolvedParams.id} />}
           </div>
         </div>
       </div>
-
-      {/* Add Candidate Modal */}
-      <AddCandidateModal
-        isOpen={isAddCandidateModalOpen}
-        interviewId={resolvedParams.id}
-        onClose={() => setIsAddCandidateModalOpen(false)}
-        onSuccess={() => {
-          // Refresh candidates list and switch to candidates tab
-          setRefreshCandidates(prev => prev + 1);
-          setActiveTab("candidates");
-          console.log("Candidate added successfully!");
-        }}
-      />
 
       {/* Conduct Training Modal */}
       <ConductInterviewModal

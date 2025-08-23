@@ -206,6 +206,33 @@ export async function getCandidates(interviewId: string) {
   return { data: transformedCandidates, error: null };
 }
 
+export async function getEmployees(trainingId: string) {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from('employees')
+    .select('id, full_name, email, position, transcript, created_at')
+    .eq('training_id', trainingId)
+    .order('created_at', { ascending: false });
+
+  if (error) {
+    console.error('Error fetching candidates:', error);
+    return { data: null, error };
+  }
+
+  // Transform data to match frontend interface
+  const transformedEmployees = data ? data.map((candidate) => ({
+    
+    id: candidate.id,
+    fullName: candidate.full_name,
+    email: candidate.email,
+    position: candidate.position,
+    transcript: candidate.transcript,
+    createdAt: candidate.created_at,
+  })) : null;
+
+  return { data: transformedEmployees, error: null };
+}
+
 export async function getCandidateDetails(id: string) {
   const supabase = await createClient();
   const { data, error } = await supabase.from('candidates').select('id, full_name, email, experience, transcript, created_at').eq('id', id).single();
@@ -213,6 +240,14 @@ export async function getCandidateDetails(id: string) {
   const { data: interview_scores, error: interview_scores_error } = await supabase.from('interview_scores').select('id, total_score, detail_scores').eq('candidate_id', id).single();
   
   return { data, error, interview_scores, interview_scores_error };
+}
+
+export async function getEmployeeDetails(id: string) {
+  const supabase = await createClient();
+  const { data, error } = await supabase.from('employees').select('id, full_name, email, position, transcript, created_at').eq('id', id).single();
+
+  const { data: training_scores, error: training_scores_error } = await supabase.from('training_scores').select('id, total_score, detail_scores').eq('employee_id', id).single();
+  return { data, error, training_scores, training_scores_error };
 }
 
 export async function getFileUrl(fileName: string, bucketname: string) {

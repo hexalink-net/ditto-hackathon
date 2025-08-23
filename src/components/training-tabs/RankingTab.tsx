@@ -5,7 +5,7 @@ import { getCandidatesWithScores } from "@/lib/supabase/server";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 
-interface CandidateWithScore {
+interface EmployeeWithScore {
   id: string;
   fullName: string;
   email: string;
@@ -17,23 +17,23 @@ interface RankingTabProps {
 }
 
 export default function RankingTab({ trainingId }: RankingTabProps) {
-  const [candidates, setCandidates] = useState<CandidateWithScore[]>([]);
+  const [employees, setEmployees] = useState<EmployeeWithScore[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    async function fetchCandidatesWithScores() {
+    async function fetchEmployeesWithScores() {
       try {
         setLoading(true);
         const { data, error } = await getCandidatesWithScores(trainingId);
         
         if (error) {
-          console.error("Error fetching candidates with scores:", error);
+          console.error("Error fetching employees with scores:", error);
           setError("Failed to load ranking data");
           return;
         }
 
-        setCandidates(data || []);
+        setEmployees(data || []);
       } catch (err) {
         console.error("Unexpected error:", err);
         setError("An unexpected error occurred");
@@ -42,7 +42,7 @@ export default function RankingTab({ trainingId }: RankingTabProps) {
       }
     }
 
-    fetchCandidatesWithScores();
+    fetchEmployeesWithScores();
   }, [trainingId]);
 
   const getScoreColor = (score: number) => {
@@ -79,12 +79,12 @@ export default function RankingTab({ trainingId }: RankingTabProps) {
     );
   }
 
-  if (candidates.length === 0) {
+  if (employees.length === 0) {
     return (
       <div className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg p-6">
         <div className="flex items-center justify-center min-h-[200px]">
           <p className="text-gray-500 dark:text-gray-400 text-center">
-            No rankings available. Candidates need to complete training to appear in the ranking.
+            No rankings available. Employees need to complete training to appear in the ranking.
           </p>
         </div>
       </div>
@@ -100,20 +100,20 @@ export default function RankingTab({ trainingId }: RankingTabProps) {
             Training Rankings
           </h2>
           <p className="text-gray-600 dark:text-gray-400 mt-1">
-            {candidates.length} candidate{candidates.length !== 1 ? 's' : ''} ranked by performance
+            {employees.length} employee{employees.length !== 1 ? 's' : ''} ranked by performance
           </p>
         </div>
         <Badge variant="outline" className="px-3 py-1">
-          {candidates.filter(c => c.totalScore > 0).length} scored
+          {employees.filter(e => e.totalScore > 0).length} scored
         </Badge>
       </div>
 
       {/* Rankings List */}
       <div className="space-y-4">
-        {candidates.map((candidate, index) => (
-          <Card key={candidate.id} className="p-6 hover:shadow-md transition-shadow">
+        {employees.map((employee, index) => (
+          <Card key={employee.id} className="p-6 hover:shadow-md transition-shadow">
             <div className="flex items-center justify-between">
-              {/* Rank and Candidate Info */}
+              {/* Rank and Employee Info */}
               <div className="flex items-center space-x-4">
                 {/* Rank Badge */}
                 <div className={`flex-shrink-0 w-12 h-12 rounded-full flex items-center justify-center font-bold text-lg ${
@@ -125,31 +125,31 @@ export default function RankingTab({ trainingId }: RankingTabProps) {
                   {index + 1}
                 </div>
 
-                {/* Candidate Details */}
+                {/* Employee Details */}
                 <div className="flex-1">
                   <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100">
-                    {candidate.fullName}
+                    {employee.fullName}
                   </h3>
                   <p className="text-sm text-gray-500 dark:text-gray-400">
-                    {candidate.email}
+                    {employee.email}
                   </p>
                 </div>
               </div>
 
               {/* Score */}
               <div className="flex items-center space-x-3">
-                {candidate.totalScore > 0 ? (
+                {employee.totalScore > 0 ? (
                   <>
                     <div className="text-right">
                       <div className="text-2xl font-bold text-gray-900 dark:text-gray-100">
-                        {candidate.totalScore.toFixed(1)}
+                        {employee.totalScore.toFixed(1)}
                       </div>
                       <div className="text-xs text-gray-500 dark:text-gray-400">
                         out of 100
                       </div>
                     </div>
-                    <Badge className={`${getScoreColor(candidate.totalScore)} border`}>
-                      {getScoreLabel(candidate.totalScore)}
+                    <Badge className={`${getScoreColor(employee.totalScore)} border`}>
+                      {getScoreLabel(employee.totalScore)}
                     </Badge>
                   </>
                 ) : (
@@ -169,7 +169,7 @@ export default function RankingTab({ trainingId }: RankingTabProps) {
       </div>
 
       {/* Summary Stats */}
-      {candidates.filter(c => c.totalScore > 0).length > 0 && (
+      {employees.filter(e => e.totalScore > 0).length > 0 && (
         <Card className="p-6 bg-gray-50 dark:bg-gray-800">
           <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-4">
             Performance Summary
@@ -177,15 +177,15 @@ export default function RankingTab({ trainingId }: RankingTabProps) {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div className="text-center">
               <div className="text-2xl font-bold text-purple-600">
-                {candidates.filter(c => c.totalScore > 0).length}
+                {employees.filter(e => e.totalScore > 0).length}
               </div>
               <div className="text-sm text-gray-600 dark:text-gray-400">
-                Candidates Scored
+                Employees Scored
               </div>
             </div>
             <div className="text-center">
               <div className="text-2xl font-bold text-green-600">
-                {candidates.filter(c => c.totalScore >= 60).length}
+                {employees.filter(e => e.totalScore >= 60).length}
               </div>
               <div className="text-sm text-gray-600 dark:text-gray-400">
                 Passing Score (≥60)
@@ -193,8 +193,8 @@ export default function RankingTab({ trainingId }: RankingTabProps) {
             </div>
             <div className="text-center">
               <div className="text-2xl font-bold text-blue-600">
-                {(candidates.filter(c => c.totalScore > 0).reduce((sum, c) => sum + c.totalScore, 0) / 
-                  candidates.filter(c => c.totalScore > 0).length).toFixed(1)}
+                {(employees.filter(e => e.totalScore > 0).reduce((sum, e) => sum + e.totalScore, 0) / 
+                  employees.filter(e => e.totalScore > 0).length).toFixed(1)}
               </div>
               <div className="text-sm text-gray-600 dark:text-gray-400">
                 Average Score
