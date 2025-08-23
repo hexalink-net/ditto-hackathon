@@ -142,3 +142,9 @@ export async function getCandidates(interviewId: string) {
 
   return { data: transformedCandidates, error: null };
 }
+
+export async function getCandidateDetails(id: string) {
+  const supabase = await createClient();
+  const { data, error } = await supabase.from('candidates').select('id, full_name, email, experience, transcript, created_at').eq('id', id).single();
+  return { data, error };
+}
