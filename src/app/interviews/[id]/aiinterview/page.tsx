@@ -7,6 +7,7 @@ import type { RealtimeItem } from '@openai/agents/realtime';
 import { Button } from '@/components/ui/button';
 import { updateTranscript } from '@/lib/supabase/server';
 import { getInterviewDetails } from '@/lib/supabase/server';
+import { updateCandidateScore } from '@/lib/supabase/server';
 
 // Interfaces for transcript data structure
 interface TranscriptContentItem {
@@ -42,7 +43,6 @@ export default function AiInterviewPage() {
     try {
       const interviewDetails = await getInterviewDetails(interviewId);
       const questions = interviewDetails?.questions;
-      console.log("questions", questions);
       
       // Format questions into numbered string
       const formattedQuestions = questions?.map((question: any, index: number) => 
@@ -104,7 +104,7 @@ export default function AiInterviewPage() {
     }
   }
 
-    async function stopInterview() {
+  async function stopInterview() {
     setIsLoading(true);
     try {
       console.log("Stopping interview...");
@@ -162,7 +162,61 @@ export default function AiInterviewPage() {
       } else {
         console.warn('No transcript to save or missing candidate ID');
       }
-      
+
+      const interviewDetails = await getInterviewDetails(interviewId);
+      const questions = interviewDetails?.questions;
+      const scoringRules = interviewDetails?.data?.scoringRules;
+
+      const formattedQuestions = questions?.map((question: any, index: number) => {
+        const questionText = question.question || question.text || question;
+        const questionId = question.id || `q${index + 1}`;
+        const weight = question.weight || 1;
+        const expectedAnswer = question.expectedAnswer || question.expected_answer || 'No specific expected answer provided';
+        
+        return `${index + 1}. ${questionText} (id: ${questionId}, weight: ${weight}, expected answer: ${expectedAnswer})`;
+      }).join('\n') || '';
+
+      // Call the scoring API
+      const scoringResponse = await fetch('/api/score-interview', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          scoringRules,
+          transcript: transcriptString,
+          questions: formattedQuestions
+        })
+      });
+
+      if (scoringResponse.ok) {
+        const scoringResponseData = await scoringResponse.json();
+        
+        // Parse the scoring result from the API response
+        let scoringResult;
+        try {
+          scoringResult = JSON.parse(scoringResponseData.result);
+        } catch (parseError) {
+          console.error('Error parsing scoring result:', parseError);
+          return;
+        }
+
+        // Update candidate score with parsed data
+        const { error } = await updateCandidateScore(
+          candidateId, 
+          scoringResult.totalScore, 
+          scoringResult.details
+        );
+        
+        if (error) {
+          console.error('Error updating candidate score:', error);
+        } else {
+          console.log('Candidate score updated successfully');
+        }
+      } else {
+        console.error('Failed to score interview');
+      }
+
       setIsInterviewActive(false);
       // Clear transcript for next interview
       setTranscript([]);

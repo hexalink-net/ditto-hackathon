@@ -164,3 +164,13 @@ export async function updateTranscript(id: string, transcript: string) {
   const { data, error } = await supabase.from('candidates').update({ transcript: transcript }).eq('id', id);
   return { data, error };
 }
+
+export async function updateCandidateScore(candidate_id: string, total_score: number, detail_scores: any) {
+  const supabase = await createClient();
+  const { data, error } = await supabase.from('interview_scores').insert([{
+    candidate_id: candidate_id,
+    total_score: total_score,
+    detail_scores: detail_scores
+  }]);
+  return { data, error };
+}
