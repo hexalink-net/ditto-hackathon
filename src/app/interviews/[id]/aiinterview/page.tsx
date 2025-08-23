@@ -201,15 +201,32 @@ export default function AiInterviewPage() {
           </div>
         </div>
 
-        {/* Soundbar Placeholder */}
+        {/* AI Speaking Indicator */}
         <div className="bg-white dark:bg-gray-800 rounded-lg p-6 mb-8 border border-gray-200 dark:border-gray-700">
-          {/* Soundbar Placeholder */}
-          <div className="flex items-center justify-center h-20 bg-gray-50 dark:bg-gray-900 rounded border border-dashed border-purple-300 dark:border-purple-600">
-            <div className="text-center">
-              <div className="text-purple-600 dark:text-purple-400 text-sm">
-                {isInterviewActive ? "Audio visualization will appear here" : "Soundbar placeholder"}
+          <div className="flex items-center justify-center h-20">
+            {isInterviewActive ? (
+              <div className="flex items-center space-x-3">
+                <div className="relative">
+                  <div className="w-12 h-12 bg-purple-600 rounded-full flex items-center justify-center animate-pulse">
+                    <span className="text-white font-bold text-sm">AI</span>
+                  </div>
+                  {/* Pulsing ring effect */}
+                  <div className="absolute inset-0 w-12 h-12 bg-purple-400 rounded-full animate-ping opacity-75"></div>
+                </div>
+                <div className="text-purple-600 dark:text-purple-400 font-medium">
+                  AI is speaking...
+                </div>
               </div>
-            </div>
+            ) : (
+              <div className="text-center">
+                <div className="w-12 h-12 bg-gray-300 dark:bg-gray-600 rounded-full flex items-center justify-center mx-auto mb-2">
+                  <span className="text-gray-600 dark:text-gray-400 font-bold text-sm">AI</span>
+                </div>
+                <div className="text-gray-500 dark:text-gray-400 text-sm">
+                  AI indicator will appear when speaking
+                </div>
+              </div>
+            )}
           </div>
         </div>
 
