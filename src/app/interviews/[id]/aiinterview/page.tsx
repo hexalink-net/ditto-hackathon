@@ -6,6 +6,7 @@ import { RealtimeAgent, RealtimeSession } from '@openai/agents/realtime';
 import type { RealtimeItem } from '@openai/agents/realtime';
 import { Button } from '@/components/ui/button';
 import { updateTranscript } from '@/lib/supabase/server';
+import { getInterviewDetails } from '@/lib/supabase/server';
 
 // Interfaces for transcript data structure
 interface TranscriptContentItem {
@@ -27,6 +28,7 @@ export default function AiInterviewPage() {
   const searchParams = useSearchParams();
   
   // Extract parameters from URL
+  const interviewId = searchParams.get('interviewId') || '';
   const candidateId = searchParams.get('candidateId') || '';
   const candidateName = searchParams.get('candidateName') || 'Candidate';
   const interviewTitle = searchParams.get('interviewTitle') || 'Interview';
@@ -38,24 +40,24 @@ export default function AiInterviewPage() {
   async function startInterview() {
     setIsLoading(true);
     try {
+      const interviewDetails = await getInterviewDetails(interviewId);
+      const questions = interviewDetails?.questions;
+      console.log("questions", questions);
+      
+      // Format questions into numbered string
+      const formattedQuestions = questions?.map((question: any, index: number) => 
+        `${index + 1}. ${question.question || question.text || question}`
+      ).join('\n') || '';
+      
       // Create new agent and session for this interview
       const agent = new RealtimeAgent({
         name: 'Interviewer',
-        instructions: `You are an HR interviewer conducting an interview titled "${interviewTitle}" for candidate ${candidateName}. Ask questions to evaluate the candidate's suitability for the role.
+        instructions: `You are an interviewer conducting an interview titled "${interviewTitle}" for candidate ${candidateName}. Ask questions to evaluate the candidate's suitability for the role.
         You are conducting the interview in english only, if the candidate didn't answer in english, please ask them to answer in english.
-        Start by introducing yourself and asking the first question immediately. Address the candidate by their name: ${candidateName}.
+        Start by introducing yourself and asking the first question immediately. Address the candidate by their first name: ${candidateName}.
         
         Here are the interview questions, but please you can ask more questions if you need to deep dive more into the candidate's answer:
-        1. Can you tell me about your previous experience in sales?
-        2. What are your strengths and weaknesses?
-        3. How do you handle rejection?
-        4. Can you give me an example of a time when you had to work under pressure?
-        5. How do you handle feedback?
-        6. Can you give me an example of a time when you had to work with a difficult customer?
-        7. How do you handle conflict?
-        8. Can you give me an example of a time when you had to work with a difficult team member?
-        9. How do you handle stress?
-        10. Can you give me an example of a time when you had to work with a difficult boss?
+        ${formattedQuestions}
         
         Remember to maintain a professional and friendly tone throughout the interview.`,
       });

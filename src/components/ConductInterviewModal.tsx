@@ -73,7 +73,7 @@ export default function ConductInterviewModal({ isOpen, interviewId, interviewTi
       setAiLoading(true);
       try {
         // Open AI interview page in new tab
-        const aiInterviewUrl = `/interviews/${interviewId}/aiinterview?candidateId=${selectedCandidate}&interviewTitle=${interviewTitle}&candidateName=${candidateName}`;
+        const aiInterviewUrl = `/interviews/${interviewId}/aiinterview?candidateId=${selectedCandidate}&interviewTitle=${interviewTitle}&candidateName=${candidateName}&interviewId=${interviewId}`;
         window.open(aiInterviewUrl, '_blank');
 
         // Close the modal
