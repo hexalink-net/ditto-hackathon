@@ -8,6 +8,7 @@ import OverviewTab from "@/components/interview-tabs/OverviewTab";
 import CandidatesTab from "@/components/interview-tabs/CandidatesTab";
 import RankingTab from "@/components/interview-tabs/RankingTab";
 import AddCandidateModal from "@/components/AddCandidateModal";
+import ConductInterviewModal from "@/components/ConductInterviewModal";
 import { Question } from "@/types/interview";
 
 export default function InterviewDetail({ params }: { params: Promise<{ id: string }> }) {
@@ -18,6 +19,7 @@ export default function InterviewDetail({ params }: { params: Promise<{ id: stri
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [isAddCandidateModalOpen, setIsAddCandidateModalOpen] = useState(false);
+  const [isConductInterviewModalOpen, setIsConductInterviewModalOpen] = useState(false);
   const [refreshCandidates, setRefreshCandidates] = useState(0);
 
   useEffect(() => {
@@ -103,7 +105,11 @@ export default function InterviewDetail({ params }: { params: Promise<{ id: stri
             
             {/* Action Buttons */}
             <div className="flex gap-4">
-              <Button size="lg" className="bg-purple-600 hover:bg-purple-700">
+              <Button 
+                size="lg" 
+                className="bg-purple-600 hover:bg-purple-700"
+                onClick={() => setIsConductInterviewModalOpen(true)}
+              >
                 Conduct Interview
               </Button>
               <Button 
@@ -157,6 +163,13 @@ export default function InterviewDetail({ params }: { params: Promise<{ id: stri
           setActiveTab("candidates");
           console.log("Candidate added successfully!");
         }}
+      />
+
+      {/* Conduct Interview Modal */}
+      <ConductInterviewModal
+        isOpen={isConductInterviewModalOpen}
+        interviewId={resolvedParams.id}
+        onClose={() => setIsConductInterviewModalOpen(false)}
       />
     </div>
   );
