@@ -13,6 +13,17 @@ interface CandidateData {
   created_at: string;
 }
 
+interface InterviewScore {
+  id: string;
+  total_score: number;
+  detail_scores: Array<{
+    id: string;
+    question: string;
+    score: number;
+    reasoning: string;
+  }>;
+}
+
 interface CandidateDetailProps {
   params: Promise<{ id: string; candidateId: string }>;
 }
@@ -20,13 +31,14 @@ interface CandidateDetailProps {
 export default function CandidateDetail({ params }: CandidateDetailProps) {
   const resolvedParams = use(params);
   const [candidate, setCandidate] = useState<CandidateData | null>(null);
+  const [interviewScore, setInterviewScore] = useState<InterviewScore | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     async function fetchCandidateData() {
       try {
-        const { data, error } = await getCandidateDetails(resolvedParams.candidateId);
+        const { data, error, interview_scores, interview_scores_error } = await getCandidateDetails(resolvedParams.candidateId);
         
         if (error) {
           console.error("Error fetching candidate:", error);
@@ -35,6 +47,32 @@ export default function CandidateDetail({ params }: CandidateDetailProps) {
         }
 
         setCandidate(data);
+        
+        // Set interview score if available
+        if (interview_scores && !interview_scores_error) {
+          console.log('Raw interview scores:', interview_scores);
+          console.log('Detail scores type:', typeof interview_scores.detail_scores);
+          console.log('Detail scores value:', interview_scores.detail_scores);
+          
+          // Parse detail_scores if it's a string
+          let parsedDetailScores;
+          try {
+            parsedDetailScores = typeof interview_scores.detail_scores === 'string' 
+              ? JSON.parse(interview_scores.detail_scores)
+              : interview_scores.detail_scores;
+            
+            console.log('Parsed detail scores:', parsedDetailScores);
+          } catch (parseError) {
+            console.error('Error parsing detail scores:', parseError);
+            parsedDetailScores = [];
+          }
+          
+          const parsedScore = {
+            ...interview_scores,
+            detail_scores: parsedDetailScores
+          };
+          setInterviewScore(parsedScore);
+        }
       } catch (err) {
         console.error("Unexpected error:", err);
         setError("An unexpected error occurred");
@@ -190,6 +228,77 @@ export default function CandidateDetail({ params }: CandidateDetailProps) {
                 </p>
               </div>
             </div>
+
+            {/* Interview Scoring */}
+            {interviewScore && (
+              <div className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg p-6">
+                <h2 className="text-2xl font-semibold text-gray-900 dark:text-gray-100 mb-4">
+                  Interview Scoring
+                </h2>
+                
+                {/* Total Score */}
+                <div className="mb-6">
+                  <div className="flex items-center justify-between p-4 bg-gradient-to-r from-purple-50 to-blue-50 dark:from-purple-900/20 dark:to-blue-900/20 rounded-lg border border-purple-200 dark:border-purple-700">
+                    <div>
+                      <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100">
+                        Total Score
+                      </h3>
+                      <p className="text-sm text-gray-600 dark:text-gray-400">
+                        Overall interview performance
+                      </p>
+                    </div>
+                    <div className="text-right">
+                      <div className="text-3xl font-bold text-purple-600 dark:text-purple-400">
+                        {interviewScore.total_score}/100
+                      </div>
+                      <div className="text-sm text-gray-500 dark:text-gray-400">
+                        {interviewScore.total_score >= 80 ? 'Excellent' : 
+                         interviewScore.total_score >= 60 ? 'Good' : 
+                         interviewScore.total_score >= 40 ? 'Fair' : 'Poor'}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Detail Scores */}
+                <div>
+                  <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-4">
+                    Question-by-Question Breakdown
+                  </h3>
+                  <div className="space-y-4">
+                    {Array.isArray(interviewScore.detail_scores) && interviewScore.detail_scores.map((detail, index) => (
+                      <div key={detail.id} className="border border-gray-200 dark:border-gray-600 rounded-lg p-4">
+                        <div className="flex items-start justify-between mb-3">
+                          <div className="flex-1">
+                            <div className="flex items-center mb-2">
+                              <span className="text-sm font-medium text-gray-500 dark:text-gray-400 mr-2">
+                                Question {detail.id}
+                              </span>
+                              <div className={`px-2 py-1 rounded-full text-xs font-medium ${
+                                detail.score >= 80 ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400' :
+                                detail.score >= 60 ? 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400' :
+                                detail.score >= 40 ? 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400' :
+                                'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400'
+                              }`}>
+                                {detail.score}/100
+                              </div>
+                            </div>
+                            <p className="text-gray-900 dark:text-gray-100 font-medium">
+                              {detail.question}
+                            </p>
+                          </div>
+                        </div>
+                        <div className="bg-gray-50 dark:bg-gray-700 rounded-lg p-3">
+                          <p className="text-sm text-gray-700 dark:text-gray-300">
+                            <span className="font-medium text-gray-900 dark:text-gray-100">Reasoning:</span> {detail.reasoning}
+                          </p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            )}
 
             {/* Interview Transcript */}
             {candidate.transcript && (

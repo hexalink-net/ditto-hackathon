@@ -147,7 +147,7 @@ export default function InterviewDetail({ params }: { params: Promise<{ id: stri
               <OverviewTab interview={interview} questions={questions} />
             )}
             {activeTab === "candidates" && <CandidatesTab interviewId={resolvedParams.id} refreshTrigger={refreshCandidates} />}
-            {activeTab === "ranking" && <RankingTab />}
+            {activeTab === "ranking" && <RankingTab interviewId={resolvedParams.id} />}
           </div>
         </div>
       </div>

@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { updateTranscript } from '@/lib/supabase/server';
 import { getInterviewDetails } from '@/lib/supabase/server';
 import { updateCandidateScore } from '@/lib/supabase/server';
+import { Question } from '@/types/interview';
 
 // Interfaces for transcript data structure
 interface TranscriptContentItem {
@@ -45,8 +46,8 @@ export default function AiInterviewPage() {
       const questions = interviewDetails?.questions;
       
       // Format questions into numbered string
-      const formattedQuestions = questions?.map((question: any, index: number) => 
-        `${index + 1}. ${question.question || question.text || question}`
+      const formattedQuestions = questions?.map((question: Question, index: number) => 
+        `${index + 1}. ${question.question }`
       ).join('\n') || '';
       
       // Create new agent and session for this interview
@@ -112,7 +113,7 @@ export default function AiInterviewPage() {
       // Close the current session if it exists
       if (currentSession) {
         console.log("Closing session...");
-        await currentSession.close();
+        currentSession.close();
         setCurrentSession(null);
         console.log("Session closed successfully");
       } else {
@@ -167,11 +168,11 @@ export default function AiInterviewPage() {
       const questions = interviewDetails?.questions;
       const scoringRules = interviewDetails?.data?.scoringRules;
 
-      const formattedQuestions = questions?.map((question: any, index: number) => {
-        const questionText = question.question || question.text || question;
+      const formattedQuestions = questions?.map((question: Question, index: number) => {
+        const questionText = question.question;
         const questionId = question.id || `q${index + 1}`;
         const weight = question.weight || 1;
-        const expectedAnswer = question.expectedAnswer || question.expected_answer || 'No specific expected answer provided';
+        const expectedAnswer = question.expectedAnswer || 'No specific expected answer provided';
         
         return `${index + 1}. ${questionText} (id: ${questionId}, weight: ${weight}, expected answer: ${expectedAnswer})`;
       }).join('\n') || '';

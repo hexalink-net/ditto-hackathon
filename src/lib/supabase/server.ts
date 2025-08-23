@@ -132,6 +132,7 @@ export async function getCandidates(interviewId: string) {
 
   // Transform data to match frontend interface
   const transformedCandidates = data ? data.map((candidate) => ({
+    
     id: candidate.id,
     fullName: candidate.full_name,
     email: candidate.email,
@@ -146,7 +147,10 @@ export async function getCandidates(interviewId: string) {
 export async function getCandidateDetails(id: string) {
   const supabase = await createClient();
   const { data, error } = await supabase.from('candidates').select('id, full_name, email, experience, transcript, created_at').eq('id', id).single();
-  return { data, error };
+
+  const { data: interview_scores, error: interview_scores_error } = await supabase.from('interview_scores').select('id, total_score, detail_scores').eq('candidate_id', id).single();
+  
+  return { data, error, interview_scores, interview_scores_error };
 }
 
 export async function getFileUrl(fileName: string, bucketname: string) {
@@ -165,7 +169,7 @@ export async function updateTranscript(id: string, transcript: string) {
   return { data, error };
 }
 
-export async function updateCandidateScore(candidate_id: string, total_score: number, detail_scores: any) {
+export async function updateCandidateScore(candidate_id: string, total_score: number, detail_scores: string) {
   const supabase = await createClient();
   const { data, error } = await supabase.from('interview_scores').insert([{
     candidate_id: candidate_id,
@@ -173,4 +177,41 @@ export async function updateCandidateScore(candidate_id: string, total_score: nu
     detail_scores: detail_scores
   }]);
   return { data, error };
+}
+
+export async function getCandidatesWithScores(interview_id: string) {
+  const supabase = await createClient();
+  
+  // First get all candidates for this interview
+  const { data: candidates, error: candidatesError } = await supabase
+    .from('candidates')
+    .select('id, full_name, email')
+    .eq('interview_id', interview_id);
+
+  if (candidatesError) {
+    console.error('Error fetching candidates:', candidatesError);
+    return { data: null, error: candidatesError };
+  }
+
+  if (!candidates || candidates.length === 0) {
+    return { data: [], error: null };
+  }
+
+  const { data: interview_scores, error: interview_scores_error } = await supabase.from('interview_scores').select('id, candidate_id, total_score');
+
+  if (interview_scores_error) {
+    console.error('Error fetching interview scores:', interview_scores_error);
+    return { data: null, error: interview_scores_error };
+  }
+
+  const candidatesWithScores = candidates
+    .map(candidate => ({
+      id: candidate.id,
+      fullName: candidate.full_name,
+      email: candidate.email,
+      totalScore: interview_scores.find(score => score.candidate_id === candidate.id)?.total_score || 0
+    }))
+    .sort((a, b) => b.totalScore - a.totalScore);
+
+  return { data: candidatesWithScores, error: null };
 }
