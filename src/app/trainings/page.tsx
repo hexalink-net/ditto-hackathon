@@ -31,7 +31,7 @@ export default function Trainings() {
         <div className="w-full">
           <div className="flex items-center justify-center min-h-[200px] border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-lg">
             <p className="font-mono text-gray-500 dark:text-gray-400 text-center">
-              There's no training yet, let's create one
+              There&apos;s no training yet, let&apos;s create one
             </p>
           </div>
         </div>

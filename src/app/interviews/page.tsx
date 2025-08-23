@@ -23,15 +23,17 @@ export default function Interviews() {
           <p className="font-mono text-lg">
             Manage your interview sessions
           </p>
-          <button className="rounded-lg border-2 border-purple-500 bg-purple-100 dark:bg-purple-900/20 transition-colors flex items-center justify-center hover:bg-purple-200 dark:hover:bg-purple-900/40 font-medium text-sm sm:text-base h-12 px-6 cursor-pointer">
-            <span className="text-purple-700 dark:text-purple-300 font-semibold">Create</span>
-          </button>
+          <Link href="/interviews/create">
+            <button className="rounded-lg border-2 border-purple-500 bg-purple-100 dark:bg-purple-900/20 transition-colors flex items-center justify-center hover:bg-purple-200 dark:hover:bg-purple-900/40 font-medium text-sm sm:text-base h-12 px-6 cursor-pointer">
+              <span className="text-purple-700 dark:text-purple-300 font-semibold">Create</span>
+            </button>
+          </Link>
         </div>
 
         <div className="w-full">
           <div className="flex items-center justify-center min-h-[200px] border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-lg">
             <p className="font-mono text-gray-500 dark:text-gray-400 text-center">
-              There's no interview yet, let's create one
+              There&apos;s no interview yet, let&apos;s create one
             </p>
           </div>
         </div>
