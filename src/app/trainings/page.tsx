@@ -1,6 +1,13 @@
 import Link from "next/link";
+import { getTrainings } from "@/lib/supabase/server";
 
-export default function Trainings() {
+export default async function Trainings() {
+  const { data: trainings, error } = await getTrainings();
+
+  if (error) {
+    console.error("Error fetching trainings:", error);
+  }
+
   return (
     <div className="font-sans min-h-screen">
       {/* Fixed Navigation Bar */}
@@ -23,20 +30,43 @@ export default function Trainings() {
           <p className="font-mono text-lg">
             Manage your training sessions
           </p>
-          <button className="rounded-lg border-2 border-purple-500 bg-purple-100 dark:bg-purple-900/20 transition-colors flex items-center justify-center hover:bg-purple-200 dark:hover:bg-purple-900/40 font-medium text-sm sm:text-base h-12 px-6 cursor-pointer">
-            <span className="text-purple-700 dark:text-purple-300 font-semibold">Create</span>
-          </button>
+          <Link href="/trainings/create">
+            <button className="rounded-lg border-2 border-purple-500 bg-purple-100 dark:bg-purple-900/20 transition-colors flex items-center justify-center hover:bg-purple-200 dark:hover:bg-purple-900/40 font-medium text-sm sm:text-base h-12 px-6 cursor-pointer">
+              <span className="text-purple-700 dark:text-purple-300 font-semibold">Create</span>
+            </button>
+          </Link>
         </div>
 
         <div className="w-full">
-          <div className="flex items-center justify-center min-h-[200px] border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-lg">
-            <p className="font-mono text-gray-500 dark:text-gray-400 text-center">
-              There&apos;s no training yet, let&apos;s create one
-            </p>
-          </div>
+          {trainings && trainings.length > 0 ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {trainings.map((training) => (
+                <Link href={`/trainings/${training.id}`} key={training.id}>
+                  <div
+                    className="bg-white dark:bg-gray-800 border-2 border-purple-500 rounded-lg p-6 shadow-sm hover:shadow-md transition-shadow cursor-pointer"
+                  >
+                    <h3 className="text-xl font-semibold text-gray-900 dark:text-gray-100 mb-3">
+                      {training.title}
+                    </h3>
+                    <p className="text-gray-600 dark:text-gray-300 text-sm leading-relaxed">
+                      {training.description && training.description.length > 120 
+                        ? `${training.description.substring(0, 120)}...` 
+                        : training.description || "No description available"}
+                    </p>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          ) : (
+            <div className="flex items-center justify-center min-h-[200px] border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-lg">
+              <p className="font-mono text-gray-500 dark:text-gray-400 text-center">
+                There&apos;s no training yet, let&apos;s create one
+              </p>
+            </div>
+          )}
         </div>
       </main>
     </div>
   </div>
   );
-  }
+}

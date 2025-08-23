@@ -2,6 +2,7 @@
 import { createServerClient } from '@supabase/ssr'
 import { cookies } from 'next/headers'
 import { Interview, Candidate } from '@/types/interview'
+import { Training } from '@/types/training'
 
 export async function createClient() {
   const cookieStore = await cookies()
@@ -65,10 +66,71 @@ export async function createNewInterview(interview: Interview) {
   return { data, error, questions, questionsError };
 }
 
+export async function createNewTraining(training: Training) {
+  const supabase = await createClient();
+  const { data, error } = await supabase.from('trainings').insert([{
+    title: training.title,
+    description: training.description,
+    scoring_rules: training.scoringRules,
+  }])
+  .select('id');;
+
+  const trainingId = data?.[0]?.id;
+
+  const { data: tasks, error: tasksError } = await supabase.from('tasks').insert(training.tasks.map(task => ({
+    training_id: trainingId,
+    text: task.text,
+    expected_result: task.expectedAnswer,
+    weight: task.weight,
+  })));
+
+  return { data, error, tasks, tasksError };
+}
+
 export async function getInterviews() {
   const supabase = await createClient();
   const { data, error } = await supabase.from('interviews').select('id, title, description');
   return { data, error };
+}
+
+export async function getTrainings() {
+  const supabase = await createClient();
+  const { data, error } = await supabase.from('trainings').select('id, title, description');
+  return { data, error };
+}
+
+export async function getTrainingDetails(id: string) {
+  const supabase = await createClient();
+  const { data, error } = await supabase.from('trainings').select('id, title, description, scoring_rules').eq('id', id).single();
+
+  if (error) {
+    console.error(error);
+    return { data: null, error, tasks: null, tasksError: null };
+  }
+
+  const { data: tasks, error: tasksError } = await supabase.from('tasks').select('id, text, expected_result, weight').eq('training_id', id);
+  
+  // Transform the data to match our frontend interfaces
+  const transformedTraining = data ? {
+    id: data.id,
+    title: data.title,
+    description: data.description,
+    scoringRules: data.scoring_rules
+  } : null;
+
+  const transformedTasks = tasks ? tasks.map(t => ({
+    id: t.id,
+    text: t.text,
+    expectedAnswer: t.expected_result,
+    weight: t.weight
+  })) : null;
+
+  return { 
+    data: transformedTraining, 
+    error, 
+    tasks: transformedTasks, 
+    tasksError 
+  }; 
 }
 
 export async function getInterviewDetails(id: string) {
