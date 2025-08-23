@@ -7,7 +7,7 @@ import { getTrainingDetails } from "@/lib/supabase/server";
 import OverviewTab from "@/components/training-tabs/OverviewTab";
 import EmployeesTab from "@/components/training-tabs/EmployeesTab";
 import RankingTab from "@/components/training-tabs/RankingTab";
-import ConductInterviewModal from "@/components/ConductInterviewModal";
+import ConductTrainingModal from "@/components/ConductTrainingModal";
 import { Task } from "@/types/training";
 
 export default function TrainingDetail({ params }: { params: Promise<{ id: string }> }) {
@@ -73,7 +73,7 @@ export default function TrainingDetail({ params }: { params: Promise<{ id: strin
 
   const tabs = [
     { id: "overview", label: "Overview" },
-    { id: "candidates", label: "Employees" },
+    { id: "employees", label: "Employees" },
     { id: "ranking", label: "Ranking" },
   ];
 
@@ -138,17 +138,17 @@ export default function TrainingDetail({ params }: { params: Promise<{ id: strin
             {activeTab === "overview" && (
               <OverviewTab training={training} tasks={tasks} />
             )}
-            {activeTab === "candidates" && <EmployeesTab trainingId={resolvedParams.id} refreshTrigger={refreshCandidates} />}
+            {activeTab === "employees" && <EmployeesTab trainingId={resolvedParams.id} refreshTrigger={refreshCandidates} />}
             {activeTab === "ranking" && <RankingTab trainingId={resolvedParams.id} />}
           </div>
         </div>
       </div>
 
       {/* Conduct Training Modal */}
-      <ConductInterviewModal
+      <ConductTrainingModal
         isOpen={isConductTrainingModalOpen}
-        interviewId={resolvedParams.id}
-        interviewTitle={training.title}
+        trainingId={resolvedParams.id}
+        trainingTitle={training.title}
         onClose={() => setIsConductTrainingModalOpen(false)}
       />
     </div>

@@ -266,10 +266,26 @@ export async function updateTranscript(id: string, transcript: string) {
   return { data, error };
 }
 
+export async function updateEmployeeTranscript(id: string, transcript: string) {
+  const supabase = await createClient();
+  const { data, error } = await supabase.from('employees').update({ transcript: transcript }).eq('id', id);
+  return { data, error };
+}
+
 export async function updateCandidateScore(candidate_id: string, total_score: number, detail_scores: string) {
   const supabase = await createClient();
   const { data, error } = await supabase.from('interview_scores').insert([{
     candidate_id: candidate_id,
+    total_score: total_score,
+    detail_scores: detail_scores
+  }]);
+  return { data, error };
+}
+
+export async function updateEmployeeScore(employee_id: string, total_score: number, detail_scores: string) {
+  const supabase = await createClient();
+  const { data, error } = await supabase.from('training_scores').insert([{
+    employee_id: employee_id,
     total_score: total_score,
     detail_scores: detail_scores
   }]);
@@ -311,4 +327,41 @@ export async function getCandidatesWithScores(interview_id: string) {
     .sort((a, b) => b.totalScore - a.totalScore);
 
   return { data: candidatesWithScores, error: null };
+}
+
+export async function getEmployeesWithScores(training_id: string) {
+  const supabase = await createClient();
+  
+  // First get all employees for this training
+  const { data: employees, error: employeesError } = await supabase
+    .from('employees')
+    .select('id, full_name, email')
+    .eq('training_id', training_id);
+
+  if (employeesError) {
+    console.error('Error fetching employees:', employeesError);
+    return { data: null, error: employeesError };
+  }
+
+  if (!employees || employees.length === 0) {
+    return { data: [], error: null };
+  }
+
+  const { data: training_scores, error: training_scores_error } = await supabase.from('training_scores').select('id, employee_id, total_score');
+
+  if (training_scores_error) {
+    console.error('Error fetching training scores:', training_scores_error);
+    return { data: null, error: training_scores_error };
+  }
+
+  const employeesWithScores = employees
+    .map(employee => ({
+      id: employee.id,
+      fullName: employee.full_name,
+      email: employee.email,
+      totalScore: training_scores.find(score => score.employee_id === employee.id)?.total_score || 0
+    }))
+    .sort((a, b) => b.totalScore - a.totalScore);
+
+  return { data: employeesWithScores, error: null };
 }

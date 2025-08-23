@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { getCandidatesWithScores } from "@/lib/supabase/server";
+import { getEmployeesWithScores } from "@/lib/supabase/server";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 
@@ -25,7 +25,7 @@ export default function RankingTab({ trainingId }: RankingTabProps) {
     async function fetchEmployeesWithScores() {
       try {
         setLoading(true);
-        const { data, error } = await getCandidatesWithScores(trainingId);
+        const { data, error } = await getEmployeesWithScores(trainingId);
         
         if (error) {
           console.error("Error fetching employees with scores:", error);
