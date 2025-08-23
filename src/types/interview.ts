@@ -12,17 +12,18 @@ export interface Question {
   weight: number;
 }
 
-// Database interfaces (matching the actual database schema)
-export interface InterviewDB {
-  id: string;
-  title: string;
-  description: string;
-  scoring_rules: string;
+export interface Candidate {
+  fullName: string;
+  email: string;
+  experience: string;
 }
 
-export interface QuestionDB {
+export interface CandidateDB {
   id: string;
-  text: string;
-  expected_answer: string;
-  weight: number;
+  full_name: string;
+  email: string;
+  experience: string;
+  interview_id: string;
+  transcript: string | null;
+  created_at: string;
 }

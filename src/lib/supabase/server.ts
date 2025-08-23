@@ -1,7 +1,7 @@
 'use server'
 import { createServerClient } from '@supabase/ssr'
 import { cookies } from 'next/headers'
-import { Interview } from '@/types/interview'
+import { Interview, Candidate } from '@/types/interview'
 
 export async function createClient() {
   const cookieStore = await cookies()
@@ -103,4 +103,42 @@ export async function getInterviewDetails(id: string) {
     questions: transformedQuestions, 
     questionsError 
   }; 
+}
+
+export async function createCandidate(candidate: Candidate, interviewId: string) {
+  const supabase = await createClient();
+  const { data, error } = await supabase.from('candidates').insert([{
+    interview_id: interviewId,
+    full_name: candidate.fullName,
+    email: candidate.email,
+    experience: candidate.experience,
+  }]);
+
+  return { data, error };
+}
+
+export async function getCandidates(interviewId: string) {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from('candidates')
+    .select('id, full_name, email, experience, transcript, created_at')
+    .eq('interview_id', interviewId)
+    .order('created_at', { ascending: false });
+
+  if (error) {
+    console.error('Error fetching candidates:', error);
+    return { data: null, error };
+  }
+
+  // Transform data to match frontend interface
+  const transformedCandidates = data ? data.map((candidate) => ({
+    id: candidate.id,
+    fullName: candidate.full_name,
+    email: candidate.email,
+    experience: candidate.experience,
+    transcript: candidate.transcript,
+    createdAt: candidate.created_at,
+  })) : null;
+
+  return { data: transformedCandidates, error: null };
 }
