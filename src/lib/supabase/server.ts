@@ -148,3 +148,13 @@ export async function getCandidateDetails(id: string) {
   const { data, error } = await supabase.from('candidates').select('id, full_name, email, experience, transcript, created_at').eq('id', id).single();
   return { data, error };
 }
+
+export async function getFileUrl(fileName: string, bucketname: string) {
+  const supabase = await createClient();
+  const { data } = supabase
+  .storage
+  .from(bucketname)
+  .getPublicUrl(fileName)
+
+  return data;
+}

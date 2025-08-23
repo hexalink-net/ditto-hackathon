@@ -2,7 +2,9 @@
 
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
-import { getCandidates } from "@/lib/supabase/server";
+import { getCandidates, getFileUrl } from "@/lib/supabase/server";
+import { uploadFile } from "@/lib/upload";
+import { BucketNameUpload } from "@/constants/bucket";
 
 interface CandidateData {
   id: string;
@@ -91,14 +93,14 @@ export default function ConductInterviewModal({ isOpen, interviewId, onClose }: 
 
     setUploading(true);
     try {
-      // TODO: Implement file upload and processing logic
-      console.log('Uploading file for candidate:', selectedCandidate);
-      console.log('File:', uploadedFile);
+      const dateTime = new Date().toISOString();
+      const fileName = `${dateTime}-${selectedCandidate}`;
+      await uploadFile(uploadedFile, fileName, uploadedFile.size);
+
+      //get url and send to AI transcript
+      const data = await getFileUrl(fileName, BucketNameUpload);
       
-      // Simulate upload process
-      await new Promise(resolve => setTimeout(resolve, 2000));
-      
-      alert('Interview file uploaded successfully!');
+      alert(`Interview file uploaded successfully! ${data.publicUrl}`);
       handleClose();
     } catch (error) {
       console.error('Error uploading file:', error);
